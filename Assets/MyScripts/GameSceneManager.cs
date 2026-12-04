@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class GameSceneManager : MonoBehaviour
 {
@@ -11,6 +12,9 @@ public class GameSceneManager : MonoBehaviour
     public GameObject progressPanel;
     public GameObject settingsPanel;
     public GameObject pausePanel;
+
+    [Header("Buttons")]
+    public Button closeProgressButton;
 
     private void Start()
     {
@@ -24,6 +28,12 @@ public class GameSceneManager : MonoBehaviour
 
         if (pausePanel != null)
             pausePanel.SetActive(false);
+
+        // Hook up the close button click event via code
+        if (closeProgressButton != null)
+        {
+            closeProgressButton.onClick.AddListener(CloseProgressPanel);
+        }
     }
 
     // Home Scene Start Button

@@ -160,7 +160,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 462, y: 10.253}
+  m_AnchoredPosition: {x: 462, y: 10.253052}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &40247539
@@ -249,12 +249,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 1
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -712,13 +712,14 @@ GameObject:
   - component: {fileID: 531058472}
   - component: {fileID: 531058471}
   - component: {fileID: 531058473}
+  - component: {fileID: 531058474}
   m_Layer: 5
   m_Name: SettingPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &531058470
 RectTransform:
   m_ObjectHideFlags: 0
@@ -796,6 +797,25 @@ MonoBehaviour:
   saveButton: {fileID: 915757141}
   activeColor: {r: 1, g: 1, b: 1, a: 1}
   inactiveColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.7}
+--- !u!114 &531058474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 531058469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02bb947eca4c7434a860b338d1d3728b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NativeAdScreenBinding
+  handler: {fileID: 0}
+  position: 6
+  useCustomPosition: 1
+  customXPercent: 0
+  customYPercent: 0.5
+  widthPercent: 0.4
+  heightPercent: 0.15
 --- !u!1 &915757139
 GameObject:
   m_ObjectHideFlags: 0
@@ -1202,6 +1222,7 @@ GameObject:
   - component: {fileID: 1135736036}
   - component: {fileID: 1135736038}
   - component: {fileID: 1135736037}
+  - component: {fileID: 1135736039}
   m_Layer: 5
   m_Name: HomePanel
   m_TagString: Untagged
@@ -1270,6 +1291,25 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1135736035}
   m_CullTransparentMesh: 1
+--- !u!114 &1135736039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135736035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02bb947eca4c7434a860b338d1d3728b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NativeAdScreenBinding
+  handler: {fileID: 0}
+  position: 6
+  useCustomPosition: 1
+  customXPercent: 0
+  customYPercent: 0.5
+  widthPercent: 0.4
+  heightPercent: 0.15
 --- !u!1 &1185593154
 GameObject:
   m_ObjectHideFlags: 0
@@ -1456,7 +1496,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -139}
+  m_AnchoredPosition: {x: 200, y: -139}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1263285724
@@ -1589,7 +1629,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -7, y: -416}
+  m_AnchoredPosition: {x: 193, y: -416}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1276155872
@@ -2726,6 +2766,7 @@ MonoBehaviour:
   progressPanel: {fileID: 0}
   settingsPanel: {fileID: 531058469}
   pausePanel: {fileID: 0}
+  closeProgressButton: {fileID: 0}
 --- !u!4 &1572416070
 Transform:
   m_ObjectHideFlags: 0
@@ -2777,7 +2818,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 200, y: 0}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1638694351

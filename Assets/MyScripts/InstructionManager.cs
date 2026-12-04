@@ -17,11 +17,19 @@ public class InstructionManager : MonoBehaviour
     [Serializable]
     public class Stage
     {
-        public string instruction = "Place the umbrella";
+        [Tooltip("Just a label for the Inspector list")]
+        public string name = "Umbrella";
         public PlaceableType type = PlaceableType.Umbrella;
         public int total = 9;
+
+        [Tooltip("The instruction panel shown while THIS stage is active. It disappears when the stage is completed.")]
+        public GameObject panel;
+
         [Tooltip("Text inside this item's card in the ProgressPanel")]
         public TMP_Text countText;
+
+        [Tooltip("The UI Slider fill bar for this item's card")]
+        public ProgressSliderUpdater progressSlider; // <-- NEW ADDITION
 
         [NonSerialized] public HashSet<GameObject> placed;
         [NonSerialized] public Color baseColor = Color.white;
@@ -30,9 +38,9 @@ public class InstructionManager : MonoBehaviour
         public int Remaining => Mathf.Max(0, total - PlacedCount);
     }
 
-    [Header("Instruction panel (text only)")]
-    public TMP_Text instructionText;
-    public string completedMessage = "All done!";
+    [Header("Panels")]
+    [Tooltip("Optional: shown after the last stage is completed (all other panels are hidden)")]
+    public GameObject completedPanel;
 
     [Header("Progress panel counts")]
     [Tooltip("{0} = placed, {1} = total, {2} = remaining.   Examples: \"{0}/{1}\"   \"{2} left\"")]
@@ -42,9 +50,9 @@ public class InstructionManager : MonoBehaviour
     [Header("Stages (in order)")]
     public List<Stage> stages = new List<Stage>
     {
-        new Stage { instruction = "Place the umbrella",       type = PlaceableType.Umbrella,    total = 9  },
-        new Stage { instruction = "Place the beach chairs",   type = PlaceableType.BeachChair,  total = 10 },
-        new Stage { instruction = "Place the wooden benches", type = PlaceableType.WoodenBench, total = 10 },
+        new Stage { name = "Umbrella",     type = PlaceableType.Umbrella,    total = 9  },
+        new Stage { name = "Beach chair",  type = PlaceableType.BeachChair,  total = 10 },
+        new Stage { name = "Wooden bench", type = PlaceableType.WoodenBench, total = 10 },
     };
 
     [Header("Saving")]
@@ -204,16 +212,23 @@ public class InstructionManager : MonoBehaviour
             return;
         }
 
-        Refresh();
+        Refresh();                       // hides the finished panel, shows the next one
         SaveSession();
         onStageChanged.Invoke(current);
     }
 
     private void Refresh()
     {
-        // Instruction panel: text only
-        if (instructionText != null)
-            instructionText.text = complete ? completedMessage : stages[current].instruction;
+        // Panels: only the current stage's panel is visible
+        for (int i = 0; i < stages.Count; i++)
+        {
+            GameObject p = stages[i].panel;
+            if (p != null)
+                p.SetActive(!complete && i == current);
+        }
+
+        if (completedPanel != null)
+            completedPanel.SetActive(complete);
 
         // Progress panel: a count for every item
         foreach (Stage s in stages)
@@ -223,6 +238,12 @@ public class InstructionManager : MonoBehaviour
 
             s.countText.text = string.Format(countFormat, s.PlacedCount, s.total, s.Remaining);
             s.countText.color = s.Remaining == 0 ? completedColor : s.baseColor;
+
+            // Update the slider if it is assigned
+            if (s.progressSlider != null)
+            {
+                s.progressSlider.UpdateProgress(s.PlacedCount, s.total);
+            }
         }
     }
 }

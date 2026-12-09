@@ -9,7 +9,11 @@ public enum PlaceableType
     None,
     Umbrella,
     BeachChair,
-    WoodenBench
+    WoodenBench,
+    Bucket,
+    Ball,
+    SwimmingTube,
+    Tyre
 }
 
 public class InstructionManager : MonoBehaviour
@@ -25,11 +29,16 @@ public class InstructionManager : MonoBehaviour
         [Tooltip("The instruction panel shown while THIS stage is active. It disappears when the stage is completed.")]
         public GameObject panel;
 
-        [Tooltip("Text inside this item's card in the ProgressPanel")]
+        [Tooltip("The card picture for the scrolling progress board (e.g. Umbrella.png)")]
+        public Sprite cardSprite;
+
+        [Tooltip("OPTIONAL: a card you built by hand (the ProgressItemUI component on it). Leave empty to use the Item Prefab below.")]
+        public ProgressItemUI existingItem;
+
+        [Tooltip("OPTIONAL: only if you build the cards by hand instead of using the Item Prefab below")]
         public TMP_Text countText;
 
-        [Tooltip("The UI Slider fill bar for this item's card")]
-        public ProgressSliderUpdater progressSlider; // <-- NEW ADDITION
+        [NonSerialized] public ProgressItemUI ui;
 
         [NonSerialized] public HashSet<GameObject> placed;
         [NonSerialized] public Color baseColor = Color.white;
@@ -41,6 +50,12 @@ public class InstructionManager : MonoBehaviour
     [Header("Panels")]
     [Tooltip("Optional: shown after the last stage is completed (all other panels are hidden)")]
     public GameObject completedPanel;
+
+    [Header("Progress board (scrolling list)")]
+    [Tooltip("Prefab with a ProgressItemUI component. One card is created per stage.")]
+    public ProgressItemUI itemPrefab;
+    [Tooltip("ScrollView > Viewport > Content")]
+    public RectTransform listContent;
 
     [Header("Progress panel counts")]
     [Tooltip("{0} = placed, {1} = total, {2} = remaining.   Examples: \"{0}/{1}\"   \"{2} left\"")]
@@ -75,6 +90,22 @@ public class InstructionManager : MonoBehaviour
             s.placed = new HashSet<GameObject>();
             if (s.countText != null)
                 s.baseColor = s.countText.color;
+        }
+
+        // Cards: use the hand-made card if one is assigned, otherwise build one from the prefab
+        foreach (Stage s in stages)
+        {
+            if (s.existingItem != null)
+            {
+                s.ui = s.existingItem;
+                s.ui.SetCard(s.cardSprite);          // does nothing if Card Sprite is empty
+            }
+            else if (itemPrefab != null && listContent != null)
+            {
+                s.ui = Instantiate(itemPrefab, listContent);
+                s.ui.name = "Item_" + s.name;
+                s.ui.SetCard(s.cardSprite);
+            }
         }
     }
 
@@ -165,6 +196,20 @@ public class InstructionManager : MonoBehaviour
         GameSession.Clear();
     }
 
+    // ---------- READ-ONLY INFO (used by TutorialManager) ----------
+    public int CurrentStageIndex => current;
+    public int StageCount => stages.Count;
+
+    public PlaceableType GetStageType(int index)
+    {
+        return (index >= 0 && index < stages.Count) ? stages[index].type : PlaceableType.None;
+    }
+
+    public int GetPlacedCount(int index)
+    {
+        return (index >= 0 && index < stages.Count) ? stages[index].PlacedCount : 0;
+    }
+
     // ---------- GAMEPLAY ----------
     // Called by PickupSystem: may the player pick up this type right now?
     public bool CanPickup(PlaceableType type)
@@ -233,16 +278,13 @@ public class InstructionManager : MonoBehaviour
         // Progress panel: a count for every item
         foreach (Stage s in stages)
         {
-            if (s.countText == null)
-                continue;
+            if (s.ui != null)
+                s.ui.SetProgress(s.PlacedCount, s.total, s.Remaining, countFormat, completedColor);
 
-            s.countText.text = string.Format(countFormat, s.PlacedCount, s.total, s.Remaining);
-            s.countText.color = s.Remaining == 0 ? completedColor : s.baseColor;
-
-            // Update the slider if it is assigned
-            if (s.progressSlider != null)
+            if (s.countText != null)
             {
-                s.progressSlider.UpdateProgress(s.PlacedCount, s.total);
+                s.countText.text = string.Format(countFormat, s.PlacedCount, s.total, s.Remaining);
+                s.countText.color = s.Remaining == 0 ? completedColor : s.baseColor;
             }
         }
     }

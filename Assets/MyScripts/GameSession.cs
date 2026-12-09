@@ -17,6 +17,7 @@ public class SessionData
     public int stageIndex;
     public bool complete;
     public List<PlacedRecord> placed = new List<PlacedRecord>();
+    public List<int> tutorialDone = new List<int>();   // PlaceableType values whose tutorial was finished
 }
 
 // Static, so it survives scene loads for as long as the app is running.

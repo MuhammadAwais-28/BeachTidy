@@ -26,6 +26,18 @@ public class PickupSystem : MonoBehaviour
     public bool pulse = true;
     public float pulseSpeed = 2f;
 
+    // ---------- TUTORIAL HOOKS ----------
+    // The object the crosshair is on right now (null if none, or while holding something)
+    public GameObject AimedObject { get; private set; }
+    public bool IsHolding => heldObject != null;
+
+    // The tutorial can restrict what may be picked up (and highlighted). null = no extra restriction.
+    public Func<GameObject, PlaceableData, bool> PickupFilter;
+
+    public event Action<GameObject, PlaceableData> PickedUp;
+    public event Action<GameObject, PlaceableData> Dropped;
+    public event Action<GameObject, PlaceableData> Placed;
+
     private static readonly Vector3 ScreenCentre = new Vector3(0.5f, 0.5f, 0f);
 
     private GameObject heldObject;
@@ -51,6 +63,7 @@ public class PickupSystem : MonoBehaviour
     {
         ClearHighlight();
         hoveredObject = null;
+        AimedObject = null;
     }
 
     private void Start()
@@ -115,9 +128,9 @@ public class PickupSystem : MonoBehaviour
     // ---------- HOVER HIGHLIGHT ----------
     private void UpdateHover()
     {
-        GameObject target = (showHighlight && heldObject == null)
-            ? FindPickupTarget(out _)
-            : null;
+        AimedObject = heldObject == null ? FindPickupTarget(out _) : null;
+
+        GameObject target = showHighlight ? AimedObject : null;
 
         if (target != hoveredObject)
         {
@@ -214,6 +227,10 @@ public class PickupSystem : MonoBehaviour
             if (instructions != null && (d == null || !instructions.CanPickup(d.type)))
                 continue;
 
+            // The tutorial may allow only one specific object
+            if (PickupFilter != null && !PickupFilter(hit.collider.gameObject, d))
+                continue;
+
             data = d;
             return hit.collider.gameObject;
         }
@@ -270,6 +287,8 @@ public class PickupSystem : MonoBehaviour
         }
 
         Debug.Log("Picked: " + heldObject.name);
+
+        PickedUp?.Invoke(heldObject, heldData);
     }
 
     // ---------- DROP / THROW ----------
@@ -277,6 +296,9 @@ public class PickupSystem : MonoBehaviour
     {
         if (heldObject == null)
             return;
+
+        GameObject dropped = heldObject;
+        PlaceableData droppedData = heldData;
 
         if (heldData != null)
             heldData.EndHold();   // back to real size
@@ -295,6 +317,8 @@ public class PickupSystem : MonoBehaviour
         }
 
         ReleaseHeld();
+
+        Dropped?.Invoke(dropped, droppedData);
     }
 
     // ---------- PLACE ----------
@@ -302,6 +326,9 @@ public class PickupSystem : MonoBehaviour
     {
         if (heldObject == null || heldData == null)
             return;
+
+        GameObject placedObject = heldObject;
+        PlaceableData placedData = heldData;
 
         Vector3 placePoint = GetPlacePoint();
 
@@ -323,6 +350,8 @@ public class PickupSystem : MonoBehaviour
             instructions.NotifyPlaced(heldObject, heldData.type);
 
         ReleaseHeld();
+
+        Placed?.Invoke(placedObject, placedData);
     }
 
     private Vector3 GetPlacePoint()
